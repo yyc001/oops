@@ -1,5 +1,7 @@
 package ai
 
+import "fmt"
+
 const ConfigDecisionSystemPrompt = `
 You are the system brain of a CLI tool called "Oops".
 
@@ -57,3 +59,11 @@ Output rules:
 - No markdown code fences.
 - Keep responses compact and helpful.
 `
+
+func BuildNormalChatUserPrompt(userPrompt, historyContext string) string {
+	return fmt.Sprintf(
+		"User request:\n%s\n\nRecent shell history (oldest -> newest):\n%s\n\nUse the shell history only as context to infer intent. If it is irrelevant, prioritize the user request.",
+		userPrompt,
+		historyContext,
+	)
+}

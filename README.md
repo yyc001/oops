@@ -78,6 +78,78 @@ Oops is ready. (backend: openai)
 
 目前只做了 setup 检查，后续版本会接入 AI backend 并生成命令。
 
+### Shell history 意图推测（新）
+
+Oops 支持通过 hook 记录最近 shell 执行信息（命令、输出、返回码），并在聊天时作为上下文帮助 AI 推测你的真实意图。
+
+日志命令格式：
+
+```bash
+oops hook log -shell <shell> -cmd "<command>" -cwd "<pwd>" -exit <code> -out -
+```
+
+其中 `-out -` 表示从标准输入读取命令输出。
+
+#### PowerShell 示例（捕获输出 + 返回码）
+
+可直接使用仓库脚本 [hooks/powershell/oo.ps1](hooks/powershell/oo.ps1)，或把下面函数加入你的 PowerShell profile：
+
+```powershell
+function oo {
+    param([Parameter(ValueFromRemainingArguments = $true)] [string[]]$Args)
+    $cmd = ($Args -join ' ')
+    $output = Invoke-Expression $cmd 2>&1 | Out-String
+    $exitCode = if ($LASTEXITCODE -ne $null) { $LASTEXITCODE } else { 0 }
+
+    $output
+    $output | oops hook log -shell powershell -cmd $cmd -cwd $PWD.Path -exit $exitCode -out -
+}
+```
+
+然后用 `oo <your command>` 执行命令，即可把结果实时写入 Oops history。
+
+#### Bash 示例（捕获输出 + 返回码）
+
+可直接使用仓库脚本 [hooks/bash/oo.sh](hooks/bash/oo.sh)，或把下面函数加入 `~/.bashrc`：
+
+```bash
+oo() {
+  cmd="$*"
+  output=$(eval "$cmd" 2>&1)
+  code=$?
+  printf "%s\n" "$output"
+  printf "%s" "$output" | oops hook log -shell bash -cmd "$cmd" -cwd "$PWD" -exit "$code" -out -
+  return $code
+}
+```
+
+然后用 `oo <your command>` 执行命令来记录历史上下文。
+
+#### 无感自动模式（推荐）
+
+如果你希望不改命令习惯（继续直接输入普通命令），可以启用自动 hook：
+
+- Bash: source [hooks/bash/auto_history.sh](hooks/bash/auto_history.sh)
+- PowerShell: dot-source [hooks/powershell/auto_history.ps1](hooks/powershell/auto_history.ps1)
+
+示例：
+
+```bash
+# ~/.bashrc
+source /path/to/oops/hooks/bash/auto_history.sh
+```
+
+```powershell
+# $PROFILE
+. E:\path\to\oops\hooks\powershell\auto_history.ps1
+```
+
+说明：
+
+- 自动模式会记录：命令、当前目录、退出码。
+- 自动模式默认不捕获完整输出（为了更低开销与更高稳定性）。
+- 如果你需要“输出也记录”，请使用 `oo` 包装函数模式。
+
 ---
 
 ## ⚙️ 配置文件位置
