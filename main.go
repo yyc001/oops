@@ -28,7 +28,7 @@ func main() {
 		Model:  cfg.OpenAI.Model,
 	}
 
-	aiOutput, err := client.Decide(
+	aiOutput, err := client.Complete(
 		ai.ConfigDecisionSystemPrompt,
 		userPrompt,
 	)
@@ -41,7 +41,7 @@ func main() {
 	case ai.DecisionRunSetup:
 		_ = setup.RunWizard()
 	case ai.DecisionNormalChat:
-		chatOutput, err := client.Decide(
+		chatOutput, err := client.Complete(
 			ai.NormalChatSystemPrompt,
 			userPrompt,
 		)

@@ -14,7 +14,13 @@ import (
 // RunWizard guides the user through first-time setup
 func RunWizard() error {
 	fmt.Println("🐙 Welcome to Oops CLI!")
-	fmt.Println("It looks like this is your first time running Oops.")
+
+	existingCfg, err := config.Load()
+	if err == nil && existingCfg.HasValidKey() {
+		fmt.Println("Let's update your Oops configuration.")
+	} else {
+		fmt.Println("Let's set up your Oops configuration.")
+	}
 
 	backend := chooseBackend()
 	cfg := &config.Config{

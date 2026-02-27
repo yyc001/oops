@@ -8,7 +8,7 @@ import (
 )
 
 type Client interface {
-	Decide(systemPrompt, userPrompt string) (string, error)
+	Complete(systemPrompt, userPrompt string) (string, error)
 }
 
 type OpenAIClient struct {
@@ -16,7 +16,7 @@ type OpenAIClient struct {
 	Model  string
 }
 
-func (c *OpenAIClient) Decide(systemPrompt, userPrompt string) (string, error) {
+func (c *OpenAIClient) Complete(systemPrompt, userPrompt string) (string, error) {
 	if c.APIKey == "" {
 		return "", errors.New("missing OpenAI API key")
 	}
