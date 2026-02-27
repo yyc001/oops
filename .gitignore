@@ -1,0 +1,16 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+oops
+
+# Go build/test artifacts
+*.test
+*.out
+coverage.out
+
+# Editor/OS files
+.DS_Store
+Thumbs.db
